@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+  - Prefetch `actor`, `target` and `action_object` in the notification list views and the live list API, removing up to three queries per notification
+
 ## 1.9.0
 
   - Added support for Django 5.0, 5.1, and 5.2
