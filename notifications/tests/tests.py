@@ -226,6 +226,25 @@ class NotificationTestPages(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.context['notifications']), len(self.to_user.notifications.all()))
 
+    def test_list_pages_query_count_does_not_grow_with_rows(self):
+        self.login('to', 'pwd')
+        for _ in range(5):
+            notify.send(
+                self.from_user, recipient=self.to_user, verb='mentioned',
+                action_object=self.from_user, target=self.to_user)
+
+        for name in ('all', 'unread'):
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(reverse('notifications:' + name))
+            self.assertEqual(len(response.context['notifications']), self.message_count + 5)
+            self.assertLessEqual(len(queries), 8)
+
+        for name in ('live_unread_notification_list', 'live_all_notification_list'):
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(reverse('notifications:' + name), data={'max': 15})
+            self.assertEqual(response.status_code, 200)
+            self.assertLessEqual(len(queries), 8)
+
     def test_unread_messages_pages(self):
         self.login('to', 'pwd')
         response = self.client.get(reverse('notifications:unread'))

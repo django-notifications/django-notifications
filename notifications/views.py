@@ -58,13 +58,13 @@ class AllNotificationsList(NotificationViewList):
             qset = self.request.user.notifications.active()
         else:
             qset = self.request.user.notifications.all()
-        return qset
+        return qset.prefetch_related('actor', 'target')
 
 
 class UnreadNotificationsList(NotificationViewList):
 
     def get_queryset(self):
-        return self.request.user.notifications.unread()
+        return self.request.user.notifications.unread().prefetch_related('actor', 'target')
 
 
 @login_required

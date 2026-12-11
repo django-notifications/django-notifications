@@ -30,7 +30,9 @@ def get_num_to_fetch(request):
 def get_notification_list(request, method_name='all'):
     num_to_fetch = get_num_to_fetch(request)
     notification_list = []
-    for notification in getattr(request.user.notifications, method_name)()[0:num_to_fetch]:
+    notifications = getattr(request.user.notifications, method_name)()
+    notifications = notifications.prefetch_related('actor', 'target', 'action_object')
+    for notification in notifications[0:num_to_fetch]:
         struct = model_to_dict(notification)
         struct['slug'] = id2slug(notification.id)
         if notification.actor:
